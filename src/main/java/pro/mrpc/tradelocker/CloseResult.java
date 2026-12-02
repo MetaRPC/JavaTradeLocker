@@ -1,0 +1,24 @@
+package pro.mrpc.tradelocker;
+
+import pro.mrpc.tradelocker.api.Command;
+import pro.mrpc.tradelocker.api.CommandState;
+import pro.mrpc.tradelocker.exceptions.ApiException;
+import pro.mrpc.tradelocker.exceptions.TradeOutcomeUnknownException;
+
+/**
+ * What became of one position in closeAll.
+ *
+ * @param positionId      the position
+ * @param clientRequestId the id of the close that was sent, or null when none was sent
+ * @param command         the answer, or null
+ * @param error           the error, or null
+ * @param attempted       false when closeAll stopped before this position: nothing was sent for it
+ */
+public record CloseResult(String positionId, String clientRequestId, Command command, ApiException error, boolean attempted) {
+
+    /** True when it is not known whether the position was closed. Ask resolveOutcome and check the positions. */
+    public boolean isUnknown() {
+        return error instanceof TradeOutcomeUnknownException || command != null && (command.getState() == CommandState.EXECUTION_UNKNOWN
+                || command.getState() == CommandState.COMMAND_STATE_UNSPECIFIED || command.getState() == CommandState.UNRECOGNIZED);
+    }
+}
