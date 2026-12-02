@@ -1,6 +1,7 @@
 package examples.lowlevel;
 
 import examples.SignIn;
+import examples.Stop;
 import pro.mrpc.tradelocker.TradeLockerAccount;
 import pro.mrpc.tradelocker.api.Bar;
 import pro.mrpc.tradelocker.api.BarsRequest;
@@ -20,14 +21,11 @@ public final class LowLevelExample {
 
     public static void run(String apiKey) {
         try (TradeLockerAccount account = SignIn.account(apiKey)) {
-            try {
-                if (!SignIn.connect(account)) {
-                    return;
+            Stop.guard(account, () -> {
+                if (SignIn.connect(account)) {
+                    show(account);
                 }
-                show(account);
-            } finally {
-                SignIn.disconnect(account);
-            }
+            });
         }
     }
 

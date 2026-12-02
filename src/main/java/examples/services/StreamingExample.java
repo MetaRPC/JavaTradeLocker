@@ -1,6 +1,7 @@
 package examples.services;
 
 import examples.SignIn;
+import examples.Stop;
 import pro.mrpc.tradelocker.EventStream;
 import pro.mrpc.tradelocker.TradeLockerAccount;
 import pro.mrpc.tradelocker.TradeLockerService;
@@ -8,7 +9,7 @@ import pro.mrpc.tradelocker.api.StreamEvent;
 
 import java.util.List;
 
-/** Twenty live quotes. */
+/** Twenty live quotes, or less when you press Ctrl+C. */
 public final class StreamingExample {
 
     private StreamingExample() {
@@ -16,7 +17,7 @@ public final class StreamingExample {
 
     public static void run(String apiKey) {
         try (TradeLockerAccount account = SignIn.account(apiKey)) {
-            try {
+            Stop.guard(account, () -> {
                 if (!SignIn.connect(account)) {
                     return;
                 }
@@ -33,9 +34,7 @@ public final class StreamingExample {
                         }
                     }
                 }
-            } finally {
-                SignIn.disconnect(account);
-            }
+            });
         }
     }
 }

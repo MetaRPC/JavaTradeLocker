@@ -2,7 +2,6 @@ package examples;
 
 import pro.mrpc.tradelocker.TradeLockerAccount;
 import pro.mrpc.tradelocker.api.ProviderAccount;
-import pro.mrpc.tradelocker.exceptions.ApiException;
 
 import java.util.List;
 import java.util.Scanner;
@@ -21,10 +20,12 @@ public final class SignIn {
     /** False when there is no account to connect. An open connection costs money until {@link #disconnect}. */
     public static boolean connect(TradeLockerAccount account) {
         account.authenticateWithPassword(need("TRADELOCKER_EMAIL"), need("TRADELOCKER_PASSWORD"), need("TRADELOCKER_SERVER"));
+        Stop.check();
         ProviderAccount chosen = choose(account.getAccounts());
         if (chosen == null) {
             return false;
         }
+        Stop.check(); // before anything that costs money
         account.connect(chosen.getAccountId());
         return true;
     }
@@ -39,8 +40,10 @@ public final class SignIn {
             System.out.println((i + 1) + ") " + a.getAccountNumber() + " " + a.getName() + " " + a.getCurrency() + (a.getLive() ? " LIVE" : " demo"));
         }
         System.out.print("Which account (1-" + accounts.size() + ")? ");
+        Stop.waitingForInput(true);
         Scanner in = new Scanner(System.in);
         String answer = in.hasNextLine() ? in.nextLine().trim() : "";
+        Stop.waitingForInput(false);
         ProviderAccount chosen = answer.matches("[0-9]{1,4}") && Integer.parseInt(answer) >= 1 && Integer.parseInt(answer) <= accounts.size()
                 ? accounts.get(Integer.parseInt(answer) - 1) : null;
         if (chosen == null) {
@@ -52,14 +55,10 @@ public final class SignIn {
         return chosen;
     }
 
-    /** Closes every connection this program opened: each one costs money until then. Call it in a finally block. */
+    /** Closes every connection this program opened: each one costs money until then. */
     public static void disconnect(TradeLockerAccount account) {
-        for (String id : account.getConnectionIds()) {
-            try {
-                account.disconnect(id);
-            } catch (ApiException e) {
-                System.out.println("WARNING: connection " + id + " may still be open and cost money: " + e.getCode());
-            }
+        for (String id : account.disconnectAll()) {
+            System.out.println("WARNING: connection " + id + " may still be open and cost money. Keep this id private and disconnect it later.");
         }
     }
 
