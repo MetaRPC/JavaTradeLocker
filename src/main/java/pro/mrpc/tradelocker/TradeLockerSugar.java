@@ -1,5 +1,6 @@
 package pro.mrpc.tradelocker;
 
+import com.fasterxml.jackson.annotation.JsonValue;
 import io.grpc.Status;
 import pro.mrpc.tradelocker.api.ClosePositionRequest;
 import pro.mrpc.tradelocker.api.Command;
@@ -19,7 +20,7 @@ import static pro.mrpc.tradelocker.TradeLockerAccount.dec;
 /** Top layer: one-line trading helpers. Quantities are UNITS, not lots. Every trading call is sent exactly once. */
 public final class TradeLockerSugar {
 
-    private final TradeLockerService service;
+    private final transient TradeLockerService service;
 
     public TradeLockerSugar(TradeLockerService service) {
         this.service = Objects.requireNonNull(service, "service");
@@ -29,7 +30,8 @@ public final class TradeLockerSugar {
         this(new TradeLockerService(account));
     }
 
-    /** Without the key and the connection. */
+    /** Without the key and the connection. Jackson writes the same. */
+    @JsonValue
     @Override
     public String toString() {
         return "TradeLockerSugar[" + service + "]";

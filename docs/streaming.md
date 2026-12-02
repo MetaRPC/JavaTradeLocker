@@ -7,6 +7,10 @@
 | `onAccount()` | account figures, at least once a second |
 
 ```java
+import pro.mrpc.tradelocker.*;
+import pro.mrpc.tradelocker.api.StreamEvent;
+import java.util.List;
+
 String id = service.symbol("EURUSD").getId();
 try (EventStream events = account.onQuotes(List.of(id))) {
     for (StreamEvent e : events) {
